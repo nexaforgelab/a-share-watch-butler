@@ -1,0 +1,171 @@
+timezone: Asia/Shanghai
+
+storage:
+  sqlite_path: data/watch_butler.db
+  archive_dir: data/archive
+  report_dir: data/reports
+
+scheduler:
+  tasks:
+    premarket:
+      enabled: true
+      cron: "30 8 * * 1-5"
+      description: "盘前情报"
+    intraday:
+      enabled: false
+      cron: "0 10-14 * * 1-5"
+      description: "持仓盯防"
+    postmarket:
+      enabled: false
+      cron: "30 15 * * 1-5"
+      description: "盘后战报"
+    weekend:
+      enabled: false
+      cron: "0 20 * * 0"
+      description: "周末备战"
+
+market:
+  watch_pool:
+    - code: "600519"
+      name: 贵州茅台
+    - code: "300750"
+      name: 宁德时代
+    - code: "601318"
+      name: 中国平安
+    - code: "000858"
+      name: 五粮液
+    - code: "688981"
+      name: 中芯国际
+    - code: "600036"
+      name: 招商银行
+  candidate_universe:
+    - code: "600519"
+      name: 贵州茅台
+      industry: 白酒
+    - code: "000858"
+      name: 五粮液
+      industry: 白酒
+    - code: "300750"
+      name: 宁德时代
+      industry: 电力设备
+    - code: "002594"
+      name: 比亚迪
+      industry: 汽车
+    - code: "688981"
+      name: 中芯国际
+      industry: 半导体
+    - code: "603986"
+      name: 兆易创新
+      industry: 半导体
+    - code: "601318"
+      name: 中国平安
+      industry: 非银金融
+    - code: "600036"
+      name: 招商银行
+      industry: 银行
+    - code: "000333"
+      name: 美的集团
+      industry: 家电
+    - code: "002415"
+      name: 海康威视
+      industry: 计算机
+  focus_industries:
+    - 白酒
+    - 半导体
+    - 电力设备
+    - 汽车
+    - 银行
+    - 非银金融
+
+thresholds:
+  anomaly_price_pct: 3.0
+  anomaly_volume_ratio: 2.0
+  hit_return_pct: 2.0
+  max_watch_pool_size: 10
+  min_history_days: 70
+
+factor_weights:
+  relative_strength: 0.25
+  capital_trend: 0.25
+  event_catalyst: 0.20
+  technical_pattern: 0.15
+  valuation_safety: 0.15
+  min_weight: 0.05
+  max_weight: 0.45
+  recalibration:
+    enabled: true
+    lookback_days: 20
+    learning_rate: 0.12
+    min_samples: 5
+
+llm:
+  enabled: true
+  provider: openai-compatible
+  base_url: https://api.openai.com/v1
+  model: gpt-4.1-mini
+  api_key_env: OPENAI_API_KEY
+  timeout_seconds: 45
+  temperature: 0.2
+
+data_sources:
+  eastmoney:
+    enabled: true
+    timeout_seconds: 3
+    retry_attempts: 1
+    rate_limit_per_minute: 120
+  tencent_finance:
+    enabled: true
+    prefer_for_history: true
+    timeout_seconds: 8
+    note: "历史 K 线兜底，web.ifzq.gtimg.cn fqkline，字段：日期/开高收低/成交量。"
+  yahoo_finance:
+    enabled: true
+    timeout_seconds: 8
+    note: "A 股历史行情兜底，使用 600519.SS / 000001.SZ chart 接口；若与本土源口径不同会标注来源。"
+  akshare:
+    enabled: true
+    history_fallback_enabled: false
+    slow_enhancements_enabled: false
+    timeout_seconds: 15
+    retry_attempts: 1
+    rate_limit_per_minute: 30
+    note: "生产可开启 history_fallback_enabled/slow_enhancements_enabled。默认关闭慢路径，避免公开网页接口阻塞定时任务。"
+  tushare:
+    enabled: false
+    token_env: TUSHARE_TOKEN
+    note: "生产建议配置 Tushare Pro，用于交易日历、北向资金、财报日历与估值分位。"
+
+push:
+  dry_run_default: true
+  channels:
+    web:
+      enabled: true
+      output_format: markdown
+    feishu_webhook:
+      enabled: false
+      webhook_env: FEISHU_WEBHOOK_URL
+    feishu_websocket:
+      enabled: false
+      app_id_env: FEISHU_APP_ID
+      app_secret_env: FEISHU_APP_SECRET
+      note: "需要 lark-oapi SDK；失败时降级为待确认回执。"
+    wecom:
+      enabled: false
+      webhook_env: WECOM_WEBHOOK_URL
+    personal_wechat:
+      enabled: false
+      webhook_env: PERSONAL_WECHAT_WEBHOOK_URL
+      note: "生产可接企业微信个人群机器人、ServerChan、WxPusher；默认不硬编码第三方地址。"
+    email:
+      enabled: false
+      smtp_host_env: SMTP_HOST
+      smtp_port_env: SMTP_PORT
+      username_env: SMTP_USERNAME
+      password_env: SMTP_PASSWORD
+      to_env: EMAIL_TO
+
+backtest:
+  default_period: "2023-2024"
+  holding_days: 1
+  top_n: 10
+  benchmark: "000300"

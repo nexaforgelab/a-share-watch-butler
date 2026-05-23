@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets and machine state
+.env
+.env.*
+*.local
+.DS_Store
+
+# Runtime data and generated reports
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/reports/*
+!data/reports/.gitkeep
+data/archive/*
+!data/archive/.gitkeep
+
+# Logs
+*.log
+logs/
+
